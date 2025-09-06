@@ -1,0 +1,49 @@
+---
+- name: Install and configure Nginx web server
+  hosts: webservers
+  become: true
+  
+  tasks:
+    - name: Install Nginx on Debian/Ubuntu
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+      when: ansible_os_family ==  "Debian"
+
+
+    - name: Ensure Nginx is running and enabled
+      service:
+        name: nginx
+        state:  started
+        enabled:  yes
+
+    - name: Create web directory  (Debian/Ubuntu)
+      file:
+        path: /var/www/html
+        state:  directory
+        owner:  www-data
+        group:  www-data
+        mode: '0755'
+      when: ansible_os_family ==  "Debian"
+
+    - name: Deploy simple HTML package
+      copy:
+        dest: /var/www/html/index.html
+        content:  |
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>Welcome To Ansible Practice Class</title>
+          </head>
+          <body>
+              <h1>Hello from Ansible & Nginx!</h1>
+          </body>
+          </html>
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Print final URL
+      debug:
+        msg: "Site is available at http://{{ inventory_hostname }}/"
